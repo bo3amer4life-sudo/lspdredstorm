@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSPD - نظام إدارة قاعدة البيانات</title>
+    <style>
+        /* نفس التصميم السابق مع إضافات جديدة */
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: #0a0f0a;
+            color: #00ff00;
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(0deg, rgba(0,255,0,0.03) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+            animation: scan 8s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        .air-raid-alert {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: #ff0000;
+            color: #ffffff;
+            text-align: center;
+            padding: 15px;
+            font-weight: 900;
+            font-size: 24px;
+            z-index: 9999;
+            animation: blink 0.5s infinite;
+            box-shadow: 0 0 30px #ff0000;
+            border-bottom: 3px solid #ffff00;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; background: #ff0000; }
+            51%, 100% { opacity: 0.9; background: #ff6600; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 80px auto 20px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #001a00;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00ff00;
+            border-radius: 5px;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        .header {
+            background: rgba(0, 20, 0, 0.9);
+            border: 2px solid #00ff00;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 900;
+            text-align: center;
+            text-shadow: 0 0 15px #00ff00;
+            letter-spacing: 4px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 15px #00ff00; }
+            50% { text-shadow: 0 0 30px #00ff00, 0 0 50px #00ff00; }
+        }
+
+        /* تحسينات نظام تسجيل الدخول */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .auth-box {
+            background: rgba(0, 30, 0, 0.95);
+            border: 2px solid #00ff00;
+            border-radius: 15px;
+            padding: 25px;
+            width: 350px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .auth-box h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #00ff00;
+            font-weight: 700;
+        }
+
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 12px;
+            background: #001a00;
+            border: 2px solid #00ff00;
+            border-radius: 8px;
+            color: #00ff00;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
+            outline: none;
+            box-shadow: 0 0 15px #00ff00;
+            background: #002200;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: transparent;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 20px #00ff00;
+        }
+
+        .btn-danger {
+            border-color: #ff0000;
+            color: #ff0000;
+        }
+
+        .btn-danger:hover {
+            background: #ff0000;
+            color: #fff;
+            box-shadow: 0 0 20px #ff0000;
+        }
+
+        .btn-warning {
+            border-color: #ffff00;
+            color: #ffff00;
+        }
+
+        .btn-warning:hover {
+            background: #ffff00;
+            color: #000;
+        }
+
+        .main-content {
+            display: none;
+        }
+
+        .nav-bar {
+            background: rgba(0, 20, 0, 0.9);
+            border: 2px solid #00ff00;
+            border-radius: 50px;
+            padding: 15px 25px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 10px 25px;
+            background: transparent;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 15px #00ff00;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info span {
+            color: #ffffff;
+            background: #003300;
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 1px solid #00ff00;
+        }
+
+        /* لوحة التحكم الجديدة */
+        .control-panel {
+            background: rgba(0, 20, 0, 0.95);
+            border: 2px solid #00ff00;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 10px;
+        }
+
+        .panel-header h3 {
+            font-size: 24px;
+            color: #00ff00;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: rgba(0, 20, 0, 0.95);
+            border: 2px solid #00ff00;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 10px;
+        }
+
+        .card-header h3 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .card-header .badge {
+            background: #00ff00;
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .card-content {
+            margin-bottom: 15px;
+        }
+
+        .card-content p {
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dotted #00ff0033;
+            padding-bottom: 5px;
+        }
+
+        .card-content p span {
+            color: #ffffff;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 15px;
+            border-top: 1px solid #00ff0033;
+            padding-top: 15px;
+        }
+
+        .status-critical {
+            color: #ff0000;
+            font-weight: 700;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .intel-section {
+            background: rgba(0, 20, 0, 0.95);
+            border: 2px solid #ff0000;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.3);
+        }
+
+        .intel-section h2 {
+            color: #ff0000;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 32px;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            background: rgba(0, 20, 0, 0.95);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 36px;
+            font-weight: 900;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .stat-box .label {
+            font-size: 16px;
+            color: #ffffff;
+        }
+
+        .welcome-message {
+            background: rgba(0, 20, 0, 0.95);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 20px;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 2px solid #00ff00;
+            color: #00ff00;
+            font-size: 14px;
+        }
+
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s;
+        }
+
+        .loading-text {
+            color: #00ff00;
+            font-size: 48px;
+            font-weight: 900;
+            animation: loadingPulse 1s infinite;
+        }
+
+        @keyframes loadingPulse {
+            0%, 100% { opacity: 1; text-shadow: 0 0 20px #00ff00; }
+            50% { opacity: 0.5; text-shadow: 0 0 40px #00ff00; }
+        }
+
+        /* نافذة منبثقة */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10001;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: rgba(0, 20, 0, 0.95);
+            border: 3px solid #00ff00;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px #00ff00;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 10px;
+        }
+
+        .modal-header h2 {
+            font-size: 28px;
+        }
+
+        .close-modal {
+            font-size: 40px;
+            cursor: pointer;
+            color: #ff0000;
+        }
+
+        .close-modal:hover {
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="air-raid-alert" id="airRaidAlert">
+        ⚠️ تنبيه - حالة استنفار أمني قصوى ⚠️
+    </div>
+
+    <div class="loading" id="loading">
+        <div class="loading-text">LSPD TERMINAL v3.0</div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>
+                LSPD - نظام إدارة قاعدة البيانات
+                <span>صلاحية كاملة</span>
+            </h1>
+        </div>
+
+        <!-- نظام تسجيل الدخول -->
+        <div class="auth-container" id="authContainer">
+            <div class="auth-box">
+                <h2>تسجيل الدخول</h2>
+                <div class="input-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="loginUsername" placeholder="أدخل اسم المستخدم">
+                </div>
+                <div class="input-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور">
+                </div>
+                <button class="btn" onclick="login()">دخول</button>
+            </div>
+
+            <div class="auth-box">
+                <h2>حساب جديد</h2>
+                <div class="input-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="signupUsername" placeholder="اختر اسم مستخدم">
+                </div>
+                <div class="input-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="signupPassword" placeholder="اختر كلمة مرور">
+                </div>
+                <div class="input-group">
+                    <label>تأكيد كلمة المرور</label>
+                    <input type="password" id="signupConfirm" placeholder="أعد كتابة كلمة المرور">
+                </div>
+                <button class="btn" onclick="signup()">إنشاء حساب</button>
+            </div>
+        </div>
+
+        <!-- المحتوى الرئيسي -->
+        <div class="main-content" id="mainContent">
+            <div class="nav-bar">
+                <div class="nav-links">
+                    <button class="nav-link active" onclick="showSection('criminals')">المجرمين</button>
+                    <button class="nav-link" onclick="showSection('informants')">المخبرين</button>
+                    <button class="nav-link" onclick="showSection('reports')">التقارير</button>
+                    <button class="nav-link" onclick="showSection('incidents')">الحوادث</button>
+                    <button class="nav-link" onclick="showSection('intel')">الاستخبارات</button>
+                </div>
+                <div class="user-info">
+                    <span id="currentUser">الضابط: Unknown</span>
+                    <button class="nav-link" onclick="logout()" style="border-color: #ff0000; color: #ff0000;">تسجيل خروج</button>
+                </div>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stat-box">
+                    <div class="number" id="criminalsCount">0</div>
+                    <div class="label">مجرم مسجل</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="informantsCount">0</div>
+                    <div class="label">مخبر سري</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="reportsCount">0</div>
+                    <div class="label">تقرير أمني</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="incidentsCount">0</div>
+                    <div class="label">حادث نشط</div>
+                </div>
+            </div>
+
+            <div class="welcome-message" id="welcomeMessage">
+                🔒 نظام التحكم الكامل - جميع الصلاحيات متاحة 🔒
+            </div>
+
+            <!-- لوحة التحكم حسب القسم -->
+            <div id="controlPanel" class="control-panel">
+                <div class="panel-header">
+                    <h3 id="panelTitle">لوحة التحكم - المجرمين</h3>
+                    <button class="btn" onclick="openAddModal()">➕ إضافة جديد</button>
+                </div>
+                <div id="panelContent"></div>
+            </div>
+
+            <!-- أقسام العرض -->
+            <div id="criminals" class="section active">
+                <div class="cards-grid" id="criminalsGrid"></div>
+            </div>
+
+            <div id="informants" class="section" style="display: none;">
+                <div class="cards-grid" id="informantsGrid"></div>
+            </div>
+
+            <div id="reports" class="section" style="display: none;">
+                <div class="cards-grid" id="reportsGrid"></div>
+            </div>
+
+            <div id="incidents" class="section" style="display: none;">
+                <div class="cards-grid" id="incidentsGrid"></div>
+            </div>
+
+            <div id="intel" class="section" style="display: none;">
+                <div class="intel-section">
+                    <h2>⚡ معلومات استخباراتية سرية ⚡</h2>
+                    <div class="cards-grid" id="intelGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- نافذة الإضافة/التعديل -->
+        <div class="modal" id="editModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">إضافة جديد</h2>
+                    <span class="close-modal" onclick="closeModal()">&times;</span>
+                </div>
+                <div id="modalBody"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            LSPD DATABASE v3.0 - نظام التحكم الكامل - جميع الحقوق محفوظة © 2024
+            <br>
+            <span style="color: #ff0000;">🔴 صلاحية المدير العام - تحكم كامل 🔴</span>
+        </div>
+    </div>
+
+    <script>
+        // تهيئة قاعدة البيانات
+        let database = {
+            users: JSON.parse(localStorage.getItem('lspd_users')) || [
+                { username: 'admin', password: 'admin123', name: 'المدير العام', role: 'admin' },
+                { username: 'officer', password: 'officer123', name: 'الضابط المناوب', role: 'officer' }
+            ],
+            criminals: JSON.parse(localStorage.getItem('lspd_criminals')) || [
+                { id: Date.now() + 1, name: 'كارل جونسون', alias: 'CJ', status: 'مطلوب', danger: 'عالية', lastSeen: 'لوس سانتوس', crimes: 'سرقة وقتل', notes: 'خطير جداً' },
+                { id: Date.now() + 2, name: 'فرانكلين كلينتون', alias: 'F', status: 'تحت المراقبة', danger: 'متوسطة', lastSeen: 'فاينوود', crimes: 'سطو', notes: 'يتعاون مع الشرطة' }
+            ],
+            informants: JSON.parse(localStorage.getItem('lspd_informants')) || [
+                { id: Date.now() + 3, name: 'الوكير X', code: 'INF-001', reliability: 'موثوق', info: 'معلومات عن عصابات', payment: '5000$', contact: 'سري' },
+                { id: Date.now() + 4, name: 'الصوت', code: 'INF-002', reliability: 'متوسط', info: 'تحركات مشبوهة', payment: '3000$', contact: 'هاتف' }
+            ],
+            reports: JSON.parse(localStorage.getItem('lspd_reports')) || [
+                { id: Date.now() + 5, officer: 'الضابط جونسون', type: 'مطاردة', location: 'الطريق السريع', time: '22:30', date: '2024-01-15', details: 'مطاردة سيارة مسروقة', status: 'مكتمل' },
+                { id: Date.now() + 6, officer: 'الضابط ديفيز', type: 'إطلاق نار', location: 'منطقة غروف', time: '23:15', date: '2024-01-15', details: 'إطلاق نار بين عصابتين', status: 'قيد التحقيق' }
+            ],
+            incidents: JSON.parse(localStorage.getItem('lspd_incidents')) || [
+                { id: Date.now() + 7, type: 'اشتباك مسلح', location: 'حي تشامبرلين', time: 'الآن', date: '2024-01-16', units: '3 وحدات', status: 'مستمر', casualties: '2 مصاب' },
+                { id: Date.now() + 8, type: 'تفجير', location: 'مصنع قديم', time: 'قبل ساعة', date: '2024-01-16', units: '5 وحدات', status: 'تم السيطرة', casualties: 'لا يوجد' }
+            ],
+            intel: JSON.parse(localStorage.getItem('lspd_intel')) || [
+                { id: Date.now() + 9, title: 'تهديد أمني', content: 'احتمالية هجوم على مركز الشرطة', level: 'عالي', source: 'مصدر موثوق', date: '2024-01-16' },
+                { id: Date.now() + 10, title: 'حركة عصابات', content: 'تحرك عصابات البالاس نحو فينسوود', level: 'حرج', source: 'مراقبة جوية', date: '2024-01-16' }
+            ],
+            currentUser: null,
+            currentEditItem: null
+        };
+
+        let currentSection = 'criminals';
+
+        // حفظ البيانات في LocalStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('lspd_criminals', JSON.stringify(database.criminals));
+            localStorage.setItem('lspd_informants', JSON.stringify(database.informants));
+            localStorage.setItem('lspd_reports', JSON.stringify(database.reports));
+            localStorage.setItem('lspd_incidents', JSON.stringify(database.incidents));
+            localStorage.setItem('lspd_intel', JSON.stringify(database.intel));
+        }
+
+        // إخفاء شاشة التحميل
+        setTimeout(() => {
+            document.getElementById('loading').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+            }, 500);
+        }, 2000);
+
+        // دالة تسجيل الدخول
+        function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                alert('❌ الرجاء إدخال جميع البيانات');
+                return;
+            }
+
+            const user = database.users.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                database.currentUser = user;
+                document.getElementById('authContainer').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                document.getElementById('currentUser').textContent = `الضابط: ${username}`;
+                document.getElementById('welcomeMessage').innerHTML = `🔓 مرحباً ${username} - لديك صلاحية ${user.role === 'admin' ? 'مدير عام' : 'ضابط'} 🔓`;
+                updateStats();
+                renderAllSections();
+                showSection('criminals');
+            } else {
+                alert('❌ اسم مستخدم أو كلمة مرور غير صحيحة');
+            }
+        }
+
+        // دالة إنشاء حساب جديد
+        function signup() {
+            const username = document.getElementById('signupUsername').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirm = document.getElementById('signupConfirm').value;
+
+            if (!username || !password || !confirm) {
+                alert('❌ الرجاء إدخال جميع البيانات');
+                return;
+            }
+
+            if (password !== confirm) {
+                alert('❌ كلمة المرور غير متطابقة');
+                return;
+            }
+
+            if (database.users.find(u => u.username === username)) {
+                alert('❌ اسم المستخدم موجود بالفعل');
+                return;
+            }
+
+            database.users.push({ username, password, name: username, role: 'officer' });
+            localStorage.setItem('lspd_users', JSON.stringify(database.users));
+            alert('✅ تم إنشاء الحساب بنجاح - يمكنك تسجيل الدخول الآن');
+            
+            document.getElementById('signupUsername').value = '';
+            document.getElementById('signupPassword').value = '';
+            document.getElementById('signupConfirm').value = '';
+        }
+
+        // دالة تسجيل الخروج
+        function logout() {
+            database.currentUser = null;
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        // دالة إظهار القسم
+        function showSection(section) {
+            currentSection = section;
+            
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.section').forEach(s => {
+                s.style.display = 'none';
+            });
+            
+            document.getElementById(section).style.display = 'block';
+            
+            // تحديث عنوان لوحة التحكم
+            const titles = {
+                criminals: 'المجرمين',
+                informants: 'المخبرين',
+                reports: 'التقارير',
+                incidents: 'الحوادث',
+                intel: 'الاستخبارات'
+            };
+            document.getElementById('panelTitle').textContent = `لوحة التحكم - ${titles[section]}`;
+            
+            renderSection(section);
+        }
+
+        // فتح نافذة الإضافة
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = `إضافة ${getSectionTitle()}`;
+            document.getElementById('modalBody').innerHTML = getFormHTML();
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        // فتح نافذة التعديل
+        function openEditModal(item) {
+            database.currentEditItem = item;
+            document.getElementById('modalTitle').textContent = `تعديل ${getSectionTitle()}`;
+            document.getElementById('modalBody').innerHTML = getFormHTML(item);
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        // إغلاق النافذة
+        function closeModal() {
+            document.getElementById('editModal').style.display = 'none';
+            database.currentEditItem = null;
+        }
+
+        // الحصول على عنوان القسم
+        function getSectionTitle() {
+            const titles = {
+                criminals: 'مجرم',
+                informants: 'مخبر',
+                reports: 'تقرير',
+                incidents: 'حادث',
+                intel: 'معلومة استخباراتية'
+            };
+            return titles[currentSection];
+        }
+
+        // إنشاء نموذج الإدخال
+        function getFormHTML(item = null) {
+            switch(currentSection) {
+                case 'criminals':
+                    return `
+                        <div class="input-group">
+                            <label>الاسم الكامل</label>
+                            <input type="text" id="editName" value="${item ? item.name : ''}" placeholder="أدخل الاسم">
+                        </div>
+                        <div class="input-group">
+                            <label>الاسم الحركي</label>
+                            <input type="text" id="editAlias" value="${item ? item.alias : ''}" placeholder="أدخل الكنية">
+                        </div>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>الحالة</label>
+                                <select id="editStatus">
+                                    <option value="مطلوب" ${item && item.status === 'مطلوب' ? 'selected' : ''}>مطلوب</option>
+                                    <option value="تحت المراقبة" ${item && item.status === 'تحت المراقبة' ? 'selected' : ''}>تحت المراقبة</option>
+                                    <option value="مسجون" ${item && item.status === 'مسجون' ? 'selected' : ''}>مسجون</option>
+                                    <option value="متوفي" ${item && item.status === 'متوفي' ? 'selected' : ''}>متوفي</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>مستوى الخطورة</label>
+                                <select id="editDanger">
+                                    <option value="منخفضة" ${item && item.danger === 'منخفضة' ? 'selected' : ''}>منخفضة</option>
+                                    <option value="متوسطة" ${item && item.danger === 'متوسطة' ? 'selected' : ''}>متوسطة</option>
+                                    <option value="عالية" ${item && item.danger === 'عالية' ? 'selected' : ''}>عالية</option>
+                                    <option value="قصوى" ${item && item.danger === 'قصوى' ? 'selected' : ''}>قصوى</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>آخر ظهور</label>
+                            <input type="text" id="editLastSeen" value="${item ? item.lastSeen : ''}" placeholder="الموقع">
+                        </div>
+                        <div class="input-group">
+                            <label>الجرائم المسجلة</label>
+                            <textarea id="editCrimes" placeholder="سجل الجرائم">${item ? item.crimes : ''}</textarea>
+                        </div>
+                        <div class="input-group">
+                            <label>ملاحظات إضافية</label>
+                            <textarea id="editNotes" placeholder="أي معلومات إضافية">${item ? item.notes || '' : ''}</textarea>
+                        </div>
+                        <button class="btn" onclick="saveItem()">💾 حفظ</button>
+                    `;
+                
+                case 'reports':
+                    return `
+                        <div class="input-group">
+                            <label>الضابط المحرر</label>
+                            <input type="text" id="editOfficer" value="${item ? item.officer : ''}" placeholder="اسم الضابط">
+                        </div>
+                        <div class="input-group">
+                            <label>نوع التقرير</label>
+                            <input type="text" id="editType" value="${item ? item.type : ''}" placeholder="نوع البلاغ">
+                        </div>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>التاريخ</label>
+                                <input type="date" id="editDate" value="${item ? item.date : ''}">
+                            </div>
+                            <div class="input-group">
+                                <label>الوقت</label>
+                                <input type="time" id="editTime" value="${item ? item.time : ''}">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>الموقع</label>
+                            <input type="text" id="editLocation" value="${item ? item.location : ''}" placeholder="موقع الحادث">
+                        </div>
+                        <div class="input-group">
+                            <label>التفاصيل</label>
+                            <textarea id="editDetails" placeholder="تفاصيل التقرير">${item ? item.details : ''}</textarea>
+                        </div>
+                        <div class="input-group">
+                            <label>الحالة</label>
+                            <select id="editReportStatus">
+                                <option value="مكتمل" ${item && item.status === 'مكتمل' ? 'selected' : ''}>مكتمل</option>
+                                <option value="قيد التحقيق" ${item && item.status === 'قيد التحقيق' ? 'selected' : ''}>قيد التحقيق</option>
+                                <option value="مغلق" ${item && item.status === 'مغلق' ? 'selected' : ''}>مغلق</option>
+                            </select>
+                        </div>
+                        <button class="btn" onclick="saveItem()">💾 حفظ</button>
+                    `;
+                
+                // يمكن إضافة باقي الأقسام بنفس الطريقة
+                default:
+                    return '<p>نموذج الإدخال قيد التطوير</p>';
+            }
+        }
+
+        // حفظ العنصر
+        function saveItem() {
+            if (!database.currentUser) return;
+
+            const item = database.currentEditItem;
+            
+            switch(currentSection) {
+                case 'criminals':
+                    const criminalData = {
+                        id: item ? item.id : Date.now(),
+                        name: document.getElementById('editName').value,
+                        alias: document.getElementById('editAlias').value,
+                        status: document.getElementById('editStatus').value,
+                        danger: document.getElementById('editDanger').value,
+                        lastSeen: document.getElementById('editLastSeen').value,
+                        crimes: document.getElementById('editCrimes').value,
+                        notes: document.getElementById('editNotes').value
+                    };
+
+                    if (item) {
+                        // تعديل
+                        const index = database.criminals.findIndex(c => c.id === item.id);
+                        database.criminals[index] = criminalData;
+                    } else {
+                        // إضافة
+                        database.criminals.push(criminalData);
+                    }
+                    break;
+            }
+
+            saveToLocalStorage();
+            closeModal();
+            renderSection(currentSection);
+            updateStats();
+            alert('✅ تم الحفظ بنجاح');
+        }
+
+        // حذف عنصر
+        function deleteItem(id) {
+            if (!confirm('⚠️ هل أنت متأكد من الحذف؟')) return;
+            
+            switch(currentSection) {
+                case 'criminals':
+                    database.criminals = database.criminals.filter(c => c.id !== id);
+                    break;
+                case 'informants':
+                    database.informants = database.informants.filter(i => i.id !== id);
+                    break;
+                case 'reports':
+                    database.reports = database.reports.filter(r => r.id !== id);
+                    break;
+                case 'incidents':
+                    database.incidents = database.incidents.filter(i => i.id !== id);
+                    break;
+                case 'intel':
+                    database.intel = database.intel.filter(i => i.id !== id);
+                    break;
+            }
+            
+            saveToLocalStorage();
+            renderSection(currentSection);
+            updateStats();
+            alert('✅ تم الحذف بنجاح');
+        }
+
+        // عرض المجرمين
+        function renderCriminals() {
+            const grid = document.getElementById('criminalsGrid');
+            grid.innerHTML = '';
+            
+            database.criminals.forEach(c => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${c.name}</h3>
+                        <span class="badge">${c.alias || 'بدون'}</span>
+                    </div>
+                    <div class="card-content">
+                        <p><span>الحالة:</span> ${c.status}</p>
+                        <p><span>الخطورة:</span> <span class="${c.danger === 'قصوى' ? 'status-critical' : ''}">${c.danger}</span></p>
+                        <p><span>آخر ظهور:</span> ${c.lastSeen || 'غير معروف'}</p>
+                        <p><span>الجرائم:</span> ${c.crimes || 'لا يوجد'}</p>
+                        ${c.notes ? `<p><span>ملاحظات:</span> ${c.notes}</p>` : ''}
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-warning" onclick="openEditModal(${JSON.stringify(c).replace(/"/g, '&quot;')})">✏️ تعديل</button>
+                        <button class="btn btn-danger" onclick="deleteItem(${c.id})">🗑️ حذف</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // عرض المخبرين
+        function renderInformants() {
+            const grid = document.getElementById('informantsGrid');
+            grid.innerHTML = '';
+            
+            database.informants.forEach(i => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${i.name}</h3>
+                        <span class="badge">${i.code}</span>
+                    </div>
+                    <div class="card-content">
+                        <p><span>المصداقية:</span> ${i.reliability}</p>
+                        <p><span>المعلومات:</span> ${i.info}</p>
+                        <p><span>المبلغ:</span> ${i.payment || 'غير محدد'}</p>
+                        <p><span>طريقة التواصل:</span> ${i.contact || 'سري'}</p>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-warning" onclick="openEditModal(${JSON.stringify(i).replace(/"/g, '&quot;')})">✏️ تعديل</button>
+                        <button class="btn btn-danger" onclick="deleteItem(${i.id})">🗑️ حذف</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // عرض التقارير
+        function renderReports() {
+            const grid = document.getElementById('reportsGrid');
+            grid.innerHTML = '';
+            
+            database.reports.forEach(r => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>تقرير ${r.type}</h3>
+                        <span class="badge">${r.status || 'جديد'}</span>
+                    </div>
+                    <div class="card-content">
+                        <p><span>الضابط:</span> ${r.officer}</p>
+                        <p><span>الموقع:</span> ${r.location}</p>
+                        <p><span>التاريخ:</span> ${r.date || 'غير محدد'}</p>
+                        <p><span>الوقت:</span> ${r.time || 'غير محدد'}</p>
+                        <p><span>التفاصيل:</span> ${r.details}</p>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-warning" onclick="openEditModal(${JSON.stringify(r).replace(/"/g, '&quot;')})">✏️ تعديل</button>
+                        <button class="btn btn-danger" onclick="deleteItem(${r.id})">🗑️ حذف</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // عرض الحوادث
+        function renderIncidents() {
+            const grid = document.getElementById('incidentsGrid');
+            grid.innerHTML = '';
+            
+            database.incidents.forEach(i => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${i.type}</h3>
+                        <span class="badge ${i.status === 'مستمر' ? 'status-critical' : ''}">${i.status}</span>
+                    </div>
+                    <div class="card-content">
+                        <p><span>الموقع:</span> ${i.location}</p>
+                        <p><span>التاريخ:</span> ${i.date || 'اليوم'}</p>
+                        <p><span>الوقت:</span> ${i.time}</p>
+                        <p><span>الوحدات:</span> ${i.units}</p>
+                        <p><span>الإصابات:</span> ${i.casualties || 'غير معروف'}</p>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-warning" onclick="openEditModal(${JSON.stringify(i).replace(/"/g, '&quot;')})">✏️ تعديل</button>
+                        <button class="btn btn-danger" onclick="deleteItem(${i.id})">🗑️ حذف</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // عرض الاستخبارات
+        function renderIntel() {
+            const grid = document.getElementById('intelGrid');
+            grid.innerHTML = '';
+            
+            database.intel.forEach(i => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${i.title}</h3>
+                        <span class="badge">${i.level}</span>
+                    </div>
+                    <div class="card-content">
+                        <p><span>المحتوى:</span> ${i.content}</p>
+                        <p><span>المصدر:</span> ${i.source || 'مجهول'}</p>
+                        <p><span>التاريخ:</span> ${i.date || 'حديث'}</p>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-warning" onclick="openEditModal(${JSON.stringify(i).replace(/"/g, '&quot;')})">✏️ تعديل</button>
+                        <button class="btn btn-danger" onclick="deleteItem(${i.id})">🗑️ حذف</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            document.getElementById('criminalsCount').textContent = database.criminals.length;
+            document.getElementById('informantsCount').textContent = database.informants.length;
+            document.getElementById('reportsCount').textContent = database.reports.length;
+            document.getElementById('incidentsCount').textContent = database.incidents.length;
+        }
+
+        // عرض جميع الأقسام
+        function renderAllSections() {
+            renderCriminals();
+            renderInformants();
+            renderReports();
+            renderIncidents();
+            renderIntel();
+        }
+
+        // عرض القسم المحدد
+        function renderSection(section) {
+            switch(section) {
+                case 'criminals':
+                    renderCriminals();
+                    break;
+                case 'informants':
+                    renderInformants();
+                    break;
+                case 'reports':
+                    renderReports();
+                    break;
+                case 'incidents':
+                    renderIncidents();
+                    break;
+                case 'intel':
+                    renderIntel();
+                    break;
+            }
+        }
+
+        // تأثير القصف
+        setInterval(() => {
+            const alert = document.getElementById('airRaidAlert');
+            alert.style.opacity = '0.9';
+            setTimeout(() => {
+                alert.style.opacity = '1';
+            }, 200);
+        }, 1000);
+    </script>
+</body>
+</html>
